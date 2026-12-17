@@ -2,121 +2,165 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>TV Remote</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TV Remote">
-<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root{--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--ink:#f5f5f7;--dim:#98989f;--red:#ff453a;--blue:#0a84ff;--line:rgba(255,255,255,.08);
- --b:clamp(48px,7.4dvh,64px);--sh:0 1px 0 rgba(255,255,255,.07) inset,0 6px 18px rgba(0,0,0,.5)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+:root{--bg:#000;--low:#0f0f10;--card:#1c1c1e;--card2:#2c2c2e;--ink:#f5f5f7;--dim:#98989f;--faint:#48484a;--red:#ff453a;--blue:#0a84ff;--green:#30d158;--amber:#ffd60a;
+ --padA:#1f1f21;--padB:#18181a;--okc:#141416;--arrow:#8e8e93;--line:rgba(255,255,255,.08);--sheet:rgba(36,36,38,.92);--list:#2c2c2e;--press:#3a3a3c;--field:#1c1c1e;
+ --sh:0 1px 0 rgba(255,255,255,.07) inset,0 6px 18px rgba(0,0,0,.5);--glow:rgba(10,132,255,.45);
+ --b:clamp(48px,7.4dvh,64px)}
+@media (prefers-color-scheme:light){:root{--bg:#f2f2f7;--low:#e8e8ed;--card:#fff;--card2:#ececf0;--ink:#1c1c1e;--dim:#6e6e73;--faint:#c7c7cc;--red:#ff3b30;--blue:#007aff;--green:#34c759;--amber:#ff9f0a;
+ --padA:#fff;--padB:#f7f7f9;--okc:#eeeef1;--arrow:#8e8e93;--line:rgba(0,0,0,.08);--sheet:rgba(248,248,250,.94);--list:#fff;--press:#e5e5ea;--field:#fff;
+ --sh:0 1px 0 rgba(255,255,255,.9) inset,0 4px 14px rgba(0,0,0,.08),0 0 0 .5px rgba(0,0,0,.06);--glow:rgba(0,122,255,.35)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;overscroll-behavior:none;touch-action:manipulation}
 body{height:100dvh;overflow:hidden;display:flex;flex-direction:column}
-button{font:inherit;color:var(--ink);border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;transition:transform .12s,background .12s}
+button{font:inherit;color:var(--ink);border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;transition:transform .12s,background .15s,box-shadow .2s}
 svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 [hidden]{display:none!important}
-.up{flex:1;min-height:0;padding:calc(env(safe-area-inset-top) + 8px) 22px 0;display:flex;flex-direction:column;justify-content:space-evenly;gap:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.up{flex:1;min-height:0;position:relative;padding:calc(env(safe-area-inset-top) + 8px) 22px 0;display:flex;flex-direction:column;justify-content:space-evenly;gap:10px}
 .top{display:flex;align-items:center;gap:4px}
 .ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink)}
 .ib:active{background:var(--card)}
 .pw{color:var(--red)}.pw svg{width:28px;height:28px;stroke-width:2.2}
 .tv{flex:1;display:flex;justify-content:center}
-.tv button{display:flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:17px;background:var(--card);font-size:15px;font-weight:600}
-.tv button svg{width:13px;height:13px;color:var(--dim);stroke-width:2.6}
-.tv i{width:7px;height:7px;border-radius:50%;background:#636366}.tv i.on{background:#30d158}.tv i.wait{background:#ffd60a}
-#status{text-align:center;font-size:12px;color:var(--dim);margin:-4px 0}
-#status:empty{display:none}
-.rb:active{transform:scale(.92)}
+#tvBtn{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:19px;background:var(--card);box-shadow:var(--sh);touch-action:pan-y;max-width:100%}
+#tvBtn .nm{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tvBtn .st{font-size:13px;color:var(--dim);white-space:nowrap}
+#tvBtn .st:empty{display:none}
+#tvBtn svg{width:13px;height:13px;color:var(--dim);stroke-width:2.6;flex:none}
+#dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
+#dot.on{background:var(--green)}#dot.wait{background:var(--amber);animation:pulse 1s infinite}#dot.off{background:var(--red)}
+@keyframes pulse{50%{opacity:.35}}
+.tvBtnSlide{animation:slide .25s}
+@keyframes slide{from{transform:translateX(var(--dx,0));opacity:.4}}
+
+.banner{position:absolute;z-index:3;left:-6px;right:-6px;top:calc(100% + 8px);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 .5px var(--line);display:flex;flex-direction:column;gap:10px;animation:drop .2s}
+@keyframes drop{from{transform:translateY(-8px);opacity:0}}
+.banner p{margin:0;font-size:14px}
+.banner p b{display:block;font-size:15px;margin-bottom:2px}
+.banner .bb{display:flex;gap:8px}
+.banner .bb>*{flex:1;height:38px;border-radius:10px;background:var(--card2);display:grid;place-items:center;font-size:15px;font-weight:600;color:var(--blue);text-decoration:none}
+.banner .x{position:absolute;right:6px;top:6px;width:32px;height:32px;color:var(--dim);font-size:15px}
+
 .navwrap{position:relative;display:flex;justify-content:center}
-.src{position:absolute;z-index:2;left:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--dim)}
+.src{position:absolute;z-index:2;left:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;color:var(--dim)}
 .src svg{width:19px;height:19px}
-.pad{position:relative;width:min(74vw,35dvh,300px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#1f1f21 0 34%,#18181a 35% 100%);box-shadow:var(--sh)}
-.pad .ar{position:absolute;width:34%;height:34%;display:grid;place-items:center;color:#8e8e93;border-radius:50%}
-.pad .ar:active{color:#fff;background:rgba(255,255,255,.05)}
+.pad{position:relative;width:min(74vw,35dvh,300px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--padA) 0 37%,var(--padB) 38% 100%);box-shadow:var(--sh);touch-action:none;overflow:hidden}
+.pad .ar{position:absolute;width:34%;height:34%;display:grid;place-items:center;color:var(--arrow);pointer-events:none;transition:color .15s}
 .pad .ar svg{width:18px;height:18px;fill:currentColor;stroke:none}
 .pad .u{top:0;left:33%}.pad .d{bottom:0;left:33%}.pad .l{left:0;top:33%}.pad .r{right:0;top:33%}
-.ok{position:absolute;inset:31%;border-radius:50%;background:#141416;box-shadow:0 0 0 1px rgba(255,255,255,.06),inset 0 2px 6px rgba(0,0,0,.6)}
-.ok:active{background:#232325}
-.touch{width:100%;margin-left:0;height:min(74vw,35dvh,300px);border-radius:28px;background:var(--card);touch-action:none;position:relative;overflow:hidden;box-shadow:var(--sh)}
-.touch.flash{background:#222224}
-.touch b{position:absolute;inset:0;display:grid;place-items:center;font-weight:500;font-size:13px;color:#48484a}
-.touch i{position:absolute;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.09);transform:translate(-50%,-50%);pointer-events:none}
+.pad .ar.lit{color:var(--blue)}
+.wedge{position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .18s;background:conic-gradient(from var(--a),var(--glow) 0 90deg,transparent 90deg);-webkit-mask:radial-gradient(circle,transparent 37%,#000 38%);mask:radial-gradient(circle,transparent 37%,#000 38%)}
+.wedge.on{opacity:.55}
+.ok{position:absolute;inset:31%;border-radius:50%;background:var(--okc);box-shadow:0 0 0 1px var(--line),inset 0 2px 6px rgba(0,0,0,.25);display:grid;place-items:center;font-size:14px;font-weight:600;color:var(--faint);letter-spacing:.04em;pointer-events:none;transition:box-shadow .2s,transform .12s}
+.ok.lit{box-shadow:0 0 0 3px var(--glow);transform:scale(.97)}
+.touch{width:100%;height:min(74vw,35dvh,300px);border-radius:28px;background:var(--card);touch-action:none;position:relative;overflow:hidden;box-shadow:var(--sh)}
+.touch.flash{box-shadow:var(--sh),0 0 0 2px var(--glow) inset}
+.touch b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 30px;font-weight:500;font-size:13px;color:var(--faint)}
+.touch i{position:absolute;width:54px;height:54px;border-radius:50%;background:var(--glow);opacity:.5;transform:translate(-50%,-50%);pointer-events:none}
+
 .row3{display:flex;justify-content:space-between;padding:0 6px}
 .rb{width:var(--b);height:var(--b);border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center}
+.rb:active{transform:scale(.92)}
 .home{color:var(--blue)}
-.low{flex:none;margin-top:10px;background:#0f0f10;border-top:.5px solid var(--line);border-radius:26px 26px 0 0;padding:clamp(12px,2.2dvh,22px) 26px calc(env(safe-area-inset-bottom) + clamp(10px,2dvh,18px));display:flex;align-items:center;justify-content:space-between}
-.pill{width:var(--b);border-radius:calc(var(--b)/2);background:var(--card);box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center}
+.hit{box-shadow:var(--sh),0 0 0 3px var(--glow)!important}
+
+.low{flex:none;margin-top:12px;background:var(--low);border-top:.5px solid var(--line);border-radius:26px 26px 0 0;padding:clamp(12px,2.2dvh,22px) 26px calc(env(safe-area-inset-bottom) + clamp(10px,2dvh,18px));display:flex;justify-content:space-between}
+.pill{width:var(--b);height:calc(var(--b)*2 + 18px);border-radius:calc(var(--b)/2);background:var(--card);box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:space-between;transition:box-shadow .2s}
 .pill button{width:var(--b);height:var(--b);display:grid;place-items:center;border-radius:50%}
-.pill button:active{background:var(--card2)}
-.pill span{font-size:12px;font-weight:600;color:var(--dim);letter-spacing:.02em;margin:-6px 0}
-.mid{display:flex;gap:18px}
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:5;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-.sheet{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:6;background:rgba(36,36,38,.92);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);border-radius:22px;padding:10px 18px 18px;max-height:80dvh;overflow:auto}
-.grab{width:36px;height:5px;border-radius:3px;background:#48484a;margin:0 auto 12px}
+.pill button.hit{box-shadow:none!important;background:var(--card2)}
+.pill span{font-size:11px;font-weight:600;color:var(--dim);letter-spacing:.04em}
+.pill.one{justify-content:center;gap:6px}
+.pill.one:active{transform:scale(.96)}
+
+.toast{position:fixed;z-index:7;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:22px;padding:0 6px 0 18px;height:44px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:500;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:rise .2s}
+@keyframes rise{from{transform:translate(-50%,10px);opacity:0}}
+.toast button{color:var(--blue);font-weight:700;height:34px;padding:0 12px;border-radius:17px;filter:brightness(1.15)}
+
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:5;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sheet{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:6;background:var(--sheet);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);border-radius:22px;padding:10px 18px 18px;max-height:82dvh;overflow:auto;animation:up .22s}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--faint);margin:0 auto 12px}
 .sheet h3{margin:2px 0 10px;font-size:20px;font-weight:700;letter-spacing:-.01em}
-.sheet input{font:17px -apple-system,system-ui;padding:12px 14px;border-radius:12px;border:0;background:#1c1c1e;color:var(--ink);width:100%;-webkit-user-select:text;user-select:text}
-.list{display:flex;flex-direction:column;background:#2c2c2e;border-radius:14px;overflow:hidden}
-.li{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 16px;border-bottom:.5px solid rgba(255,255,255,.1);font-size:17px;text-align:left;width:100%}
-.li:active{background:#3a3a3c}
+.sheet input{font:17px -apple-system,system-ui;padding:12px 14px;border-radius:12px;border:0;background:var(--field);color:var(--ink);width:100%;-webkit-user-select:text;user-select:text;box-shadow:0 0 0 .5px var(--line)}
+.list{display:flex;flex-direction:column;background:var(--list);border-radius:14px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 16px;border-bottom:.5px solid var(--line);font-size:17px;text-align:left;width:100%}
+.li:active{background:var(--press)}
 .li:last-child{border:0}
 .li small{margin-left:auto;color:var(--dim);font-size:15px}
 .chk{color:var(--blue);font-weight:700}
-.tvrow{display:grid;grid-template-columns:1fr 1fr 40px;gap:8px;align-items:center;padding:10px 0;border-bottom:.5px solid rgba(255,255,255,.1)}
-.tvrow a{grid-column:1/3;color:var(--blue);font-size:15px;text-decoration:none}
-.tvrow button{color:var(--dim);height:40px}
+.tvcard{background:var(--list);border-radius:14px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.tvcard .acts{grid-column:1/3;display:flex;gap:8px}
+.tvcard .acts button{flex:1;height:40px;border-radius:10px;background:var(--press);font-size:15px}
+.tvcard .acts .pri{background:var(--blue);color:#fff;font-weight:600}
+.tvcard .acts .del{flex:0 0 44px;color:var(--red)}
 .btns{display:flex;gap:10px;margin-top:12px}
-.btns button{flex:1;height:50px;border-radius:14px;background:#3a3a3c;font-size:17px}
+.btns button,.btns a{flex:1;height:50px;border-radius:14px;background:var(--press);font-size:17px;display:grid;place-items:center;color:var(--ink);text-decoration:none}
 .btns .pri{background:var(--blue);color:#fff;font-weight:600}
+.steps{display:flex;flex-direction:column;gap:10px;margin:4px 0 6px}
+.step{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;background:var(--list);border-radius:14px;padding:12px}
+.step i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px;background:var(--press);color:var(--dim)}
+.step.done i{background:var(--green);color:#fff}
+.step.now i{background:var(--blue);color:#fff}
+.step b{display:block;font-size:16px}
+.step span{font-size:14px;color:var(--dim)}
+.step .btns{margin-top:8px}.step .btns>*{height:42px;font-size:15px}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;justify-items:center}
-.nums button{width:70px;height:70px;border-radius:50%;background:#3a3a3c;font-size:26px;font-weight:400}
-.nums button:active{background:#636366}
+.nums button{width:70px;height:70px;border-radius:50%;background:var(--card);box-shadow:var(--sh);font-size:26px;font-weight:400}
 .nums button.t{font-size:14px}
 .note{font-size:13px;color:var(--dim);margin:10px 4px 0}
-.star{font-size:20px;color:#48484a}.star.on{color:#ffd60a}
 </style>
 </head>
 <body>
 <section class="up">
+ <div style="position:relative;z-index:3">
  <div class="top">
-  <button class="ib pw" data-k="KEY_POWER" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button>
-  <div class="tv"><button id="tvBtn"><i id="dot"></i><span id="tvName">TV</span><svg viewBox="0 0 24 24" style="width:14px;height:14px"><path d="m6 9 6 6 6-6"/></svg></button></div>
+  <button class="ib pw" id="powerBtn" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button>
+  <div class="tv"><button id="tvBtn" aria-label="Choose TV"><i id="dot"></i><span class="nm" id="tvName">TV</span><span class="st" id="tvState"></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div>
   <button class="ib" id="searchBtn" aria-label="Type on TV"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
   <button class="ib" id="menuBtn" aria-label="More"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
  </div>
- <div id="status"></div>
+ <div class="banner" id="banner" hidden></div>
+ </div>
 
  <div class="navwrap">
   <button class="src" id="modeBtn" aria-label="Switch to touchpad"></button>
-  <div class="pad" id="dpad">
-   <button class="ar u" data-k="KEY_UP" data-rep aria-label="Up"><svg viewBox="0 0 24 24"><path d="M12 7l7 9H5z"/></svg></button>
-   <button class="ar l" data-k="KEY_LEFT" data-rep aria-label="Left"><svg viewBox="0 0 24 24"><path d="M7 12l9-7v14z"/></svg></button>
-   <button class="ar r" data-k="KEY_RIGHT" data-rep aria-label="Right"><svg viewBox="0 0 24 24"><path d="M17 12L8 5v14z"/></svg></button>
-   <button class="ar d" data-k="KEY_DOWN" data-rep aria-label="Down"><svg viewBox="0 0 24 24"><path d="M12 17l7-9H5z"/></svg></button>
-   <button class="ok" data-k="KEY_ENTER" aria-label="OK"></button>
+  <div class="pad" id="dpad" role="group" aria-label="Arrow pad">
+   <div class="wedge" id="wedge"></div>
+   <span class="ar u" id="ar-UP"><svg viewBox="0 0 24 24"><path d="M12 7l7 9H5z"/></svg></span>
+   <span class="ar l" id="ar-LEFT"><svg viewBox="0 0 24 24"><path d="M7 12l9-7v14z"/></svg></span>
+   <span class="ar r" id="ar-RIGHT"><svg viewBox="0 0 24 24"><path d="M17 12L8 5v14z"/></svg></span>
+   <span class="ar d" id="ar-DOWN"><svg viewBox="0 0 24 24"><path d="M12 17l7-9H5z"/></svg></span>
+   <span class="ok" id="okc">OK</span>
   </div>
-  <div class="touch" id="touch" hidden><b>Swipe to move · Tap to select</b></div>
+  <div class="touch" id="touch" hidden><b>Swipe to move · Tap to select · Two fingers for volume</b></div>
  </div>
 
  <div class="row3">
   <button class="rb" data-k="KEY_RETURN" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-  <button class="rb home" data-k="KEY_HOME" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-7h6v7"/></svg></button>
+  <button class="rb home" data-k="KEY_HOME" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></svg></button>
   <button class="rb" id="numBtn" aria-label="Number pad" style="font-size:15px;font-weight:600;letter-spacing:.02em">123</button>
  </div>
 </section>
 
 <section class="low">
  <div class="pill">
-  <button data-k="KEY_VOLUP" data-rep aria-label="Volume up"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-k="KEY_VOLUP" data-rep data-slow aria-label="Volume up"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <span>VOL</span>
-  <button data-k="KEY_VOLDOWN" data-rep aria-label="Volume down"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button data-k="KEY_VOLDOWN" data-rep data-slow aria-label="Volume down"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
  </div>
- <div class="mid">
-  <button class="rb" data-k="KEY_MUTE" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path d="M3 3l18 18"/></svg></button>
-  <button class="rb" data-k="KEY_CAPTION" aria-label="Subtitles"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4M13 15h4M7 11h10"/></svg></button>
- </div>
+ <button class="pill one" data-k="KEY_MUTE" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path d="M3 3l18 18"/></svg><span>MUTE</span></button>
+ <button class="pill one" data-k="KEY_CAPTION" aria-label="Subtitles"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4M13 15h4M7 11h10"/></svg><span>CC</span></button>
  <div class="pill">
   <button data-k="KEY_CHUP" data-rep aria-label="Channel up"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
   <span>CH</span>
@@ -126,19 +170,25 @@ svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke
 
 <div class="scrim" id="scrim" hidden></div>
 <div class="sheet" id="sheet" hidden><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="toast" id="toast" hidden></div>
 
 <script>
 {
 const $=id=>document.getElementById(id);
 const S={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-const el=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const k in props){if(k==='on')for(const ev in props.on)e.addEventListener(ev,props.on[ev]);else if(k in e)e[k]=props[k];else e.setAttribute(k,props[k])}kids.forEach(c=>e.append(c));return e};
+const el=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const k in props){if(k==='on')for(const ev in props.on)e.addEventListener(ev,props.on[ev]);else if(k in e)e[k]=props[k];else e.setAttribute(k,props[k])}kids.forEach(c=>c!=null&&e.append(c));return e};
 const NAME=btoa('iPhone Remote');
 const uid=()=>Math.random().toString(36).slice(2,9);
 const validIp=ip=>/^\d{1,3}(\.\d{1,3}){3}$/.test(ip);
 
-// Remove app data saved by older versions
+// Remove data saved by older versions
 try{Object.keys(localStorage).filter(k=>/^(apps_|icons$|tv_apps$)/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
+
+// No zoom, no selection, no double-tap zoom
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
+let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<300&&!e.target.closest('input'))e.preventDefault();lastTouch=n},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault());
 
 // ---- TVs ----
 let tvs=S.get('tvs',null);
@@ -146,38 +196,81 @@ if(!tvs){tvs=[{id:uid(),name:'TV 1',ip:'192.168.1.116'},{id:uid(),name:'TV 2',ip
 let curId=S.get('cur',tvs[0]&&tvs[0].id);
 const cur=()=>tvs.find(t=>t.id===curId)||tvs[0];
 const tvLabel=t=>t?(t.name||t.ip||'TV'):'Add a TV';
-function selectTv(id){curId=id;S.set('cur',id);connect()}
+const hasToken=t=>!!(t&&S.get('token_'+t.ip,null));
+function selectTv(id,dx){curId=id;S.set('cur',id);attempt=0;
+ const b=$('tvBtn');if(dx){b.style.setProperty('--dx',dx+'px');b.classList.remove('tvBtnSlide');void b.offsetWidth;b.classList.add('tvBtnSlide')}
+ connect()}
+
+// ---- State display ----
+function setState(s,txt){$('dot').className=s||'';$('tvState').textContent=txt||'';$('tvName').textContent=tvLabel(cur())}
+function hideBanner(){$('banner').hidden=true}
+function showBanner(title,text,actions){
+ const b=$('banner');b.textContent='';
+ b.append(el('button',{className:'x','aria-label':'Dismiss',textContent:'✕',on:{click:hideBanner}}),
+  el('p',{},el('b',{textContent:title}),text),el('div',{className:'bb'},...actions));
+ b.hidden=false;
+}
+function showFail(tv){
+ if(!tv)return;
+ if(!hasToken(tv)){
+  showBanner(tvLabel(tv)+' isn\u2019t set up yet','Trust its certificate, then press Allow on the TV.',
+   [el('button',{textContent:'Set up',on:{click:()=>{hideBanner();openSheet('setup',tv.id)}}})]);
+ }else{
+  showBanner('Can\u2019t reach '+tvLabel(tv),'It may be off or asleep, on another Wi-Fi, or this browser forgot its certificate.',
+   [el('button',{textContent:'Retry',on:{click:()=>{hideBanner();attempt=0;connect()}}}),
+    el('a',{href:`https://${tv.ip}:8002/api/v2/`,target:'_blank',rel:'noopener',textContent:'Trust again'})]);
+ }
+}
 
 // ---- Connection ----
-let ws=null;
-const setStatus=(t,c)=>{$('status').textContent=c==='on'?'':t;$('dot').className=c||''};
+let ws=null,attempt=0,retryT=null,queue=[],setup={id:null,opened:false,paired:false};
 function connect(){
+ clearTimeout(retryT);
  const tv=cur();
- try{ws&&ws.close()}catch(e){}
- ws=null;$('tvName').textContent=tvLabel(tv);
- if(!tv||!validIp(tv.ip)){setStatus('Tap the TV name to add your TV');return}
+ if(ws){const o=ws;ws=null;try{o.close()}catch(e){}}
+ if(!tv||!validIp(tv.ip)){setState('off','Not set up');showBanner('Add your TV','Enter its name and IP address.',[el('button',{textContent:'Manage TVs',on:{click:()=>{hideBanner();openSheet('manage')}}})]);return}
  const tok=S.get('token_'+tv.ip,null);
  const url=`wss://${tv.ip}:8002/api/v2/channels/samsung.remote.control?name=${NAME}`+(tok?`&token=${encodeURIComponent(tok)}`:'');
- setStatus(tok?'Connecting…':'Press Allow on the TV','wait');
+ setState('wait',attempt?'Reconnecting…':tok?'':'Pairing…');
  let opened=false,sock;
- try{sock=new WebSocket(url)}catch(e){setStatus('Could not connect');return}
+ try{sock=new WebSocket(url)}catch(e){setState('off','Offline');showFail(tv);return}
  ws=sock;
- sock.onopen=()=>{opened=true};
+ sock.onopen=()=>{opened=true;if(setup.id===tv.id){setup.opened=true;refreshSetup()}
+  if(!tok)setState('wait','Press Allow on TV')};
  sock.onmessage=ev=>{
   if(sock!==ws)return;
   let m;try{m=JSON.parse(ev.data)}catch(e){return}
   const e=m.event;
-  if(e==='ms.channel.connect'){if(m.data&&m.data.token)S.set('token_'+tv.ip,String(m.data.token));setStatus('','on')}
-  else if(e==='ms.channel.unauthorized')setStatus('TV refused · ⋮ → Manage TVs → Reset pairing');
-  else if(e==='ms.remote.imeStart'){if($('sheet').hidden)openSheet('type')}
+  if(e==='ms.channel.connect'){
+   if(m.data&&m.data.token)S.set('token_'+tv.ip,String(m.data.token));
+   attempt=0;setState('on','');hideBanner();
+   if(setup.id===tv.id){setup.opened=setup.paired=true;refreshSetup()}
+   const now=Date.now();queue.filter(q=>now-q.t<5000).forEach(q=>sock.send(JSON.stringify(q.o)));queue=[];
+  }else if(e==='ms.channel.unauthorized'){
+   setState('off','Blocked');
+   showBanner(tvLabel(tv)+' blocked this remote','Reset pairing and press Allow on the TV this time.',
+    [el('button',{textContent:'Reset pairing',on:{click:()=>{S.del('token_'+tv.ip);hideBanner();attempt=0;connect()}}})]);
+  }else if(e==='ms.remote.imeStart'){if($('sheet').hidden)openSheet('type')}
  };
- sock.onclose=()=>{if(sock!==ws)return;
-  setStatus(opened?'Disconnected · tap any button':'Can\u2019t reach '+tvLabel(tv)+' · tap the TV name → Manage TVs → Trust certificate');ws=null};
+ sock.onclose=()=>{
+  if(sock!==ws)return;ws=null;
+  attempt++;
+  if(attempt<=2&&!document.hidden){setState('wait','Reconnecting…');retryT=setTimeout(connect,600*attempt);return}
+  setState('off','Offline');queue=[];showFail(tv);
+ };
 }
 const ready=()=>ws&&ws.readyState===1;
-function send(o){if(!ready()){if(!ws||ws.readyState>1)connect();return false}ws.send(JSON.stringify(o));return true}
-function key(k){send({method:'ms.remote.control',params:{Cmd:'Click',DataOfCmd:k,Option:'false',TypeOfRemote:'SendRemoteKey'}})}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ready())connect()});
+function send(o,canQueue=true){
+ if(ready()){ws.send(JSON.stringify(o));return true}
+ if(canQueue){queue.push({o,t:Date.now()});if(queue.length>3)queue.shift()}
+ if(!ws){attempt=0;hideBanner();connect()}
+ return false;
+}
+const key=(k,rep)=>send({method:'ms.remote.control',params:{Cmd:'Click',DataOfCmd:k,Option:'false',TypeOfRemote:'SendRemoteKey'}},!rep);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;keepAwake();if(!ready()){attempt=0;connect()}});
+
+// ---- Feedback ----
+function glow(b){b.classList.add('hit');clearTimeout(b._g);b._g=setTimeout(()=>b.classList.remove('hit'),200)}
 
 // ---- Keys ----
 function bindKeys(root){
@@ -186,12 +279,30 @@ function bindKeys(root){
   const k=b.dataset.k;let t=null,i=null;
   const stop=()=>{clearTimeout(t);clearInterval(i);t=i=null};
   if(b.hasAttribute('data-rep')){
-   b.addEventListener('pointerdown',e=>{e.preventDefault();key(k);t=setTimeout(()=>{i=setInterval(()=>key(k),140)},420)});
+   const slow=b.hasAttribute('data-slow');
+   b.addEventListener('pointerdown',e=>{e.preventDefault();glow(b);key(k);t=setTimeout(()=>{i=setInterval(()=>{key(k,true);glow(b)},slow?340:140)},slow?550:420)});
    ['pointerup','pointerleave','pointercancel'].forEach(x=>b.addEventListener(x,stop));
-  }else b.addEventListener('click',()=>key(k));
+  }else b.addEventListener('click',()=>{glow(b);key(k)});
  });
 }
 bindKeys(document);
+
+// ---- Arrow pad: whole quadrants are pressable ----
+{
+ const pad=$('dpad'),wedge=$('wedge'),okc=$('okc');let t=null,i=null,lit=null;
+ const ANG={UP:-45,RIGHT:45,DOWN:135,LEFT:225};
+ const clear=()=>{clearTimeout(t);clearInterval(i);t=i=null;wedge.classList.remove('on');okc.classList.remove('lit');if(lit){lit.classList.remove('lit');lit=null}};
+ pad.addEventListener('pointerdown',e=>{
+  e.preventDefault();clear();
+  const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+  if(Math.hypot(dx,dy)<r.width*0.19){okc.classList.add('lit');key('KEY_ENTER');return}
+  const dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'RIGHT':'LEFT'):(dy>0?'DOWN':'UP');
+  wedge.style.setProperty('--a',ANG[dir]+'deg');wedge.classList.add('on');
+  lit=$('ar-'+dir);lit.classList.add('lit');
+  key('KEY_'+dir);t=setTimeout(()=>{i=setInterval(()=>key('KEY_'+dir,true),140)},420);
+ });
+ ['pointerup','pointerleave','pointercancel'].forEach(x=>pad.addEventListener(x,()=>setTimeout(clear,90)));
+}
 
 // ---- Touchpad ----
 let padMode=S.get('padMode','dpad');
@@ -203,27 +314,63 @@ function applyMode(){const d=padMode==='dpad';$('dpad').hidden=!d;$('touch').hid
 applyMode();
 $('modeBtn').onclick=()=>{padMode=padMode==='dpad'?'touch':'dpad';S.set('padMode',padMode);applyMode()};
 {
- const tp=$('touch'),STEP=38;let ax=0,ay=0,sx=0,sy=0,t0=0,moved=false,down=false,dot=null;
- const flash=()=>{tp.classList.add('flash');setTimeout(()=>tp.classList.remove('flash'),90)};
- const pos=e=>{const r=tp.getBoundingClientRect();dot.style.left=(e.clientX-r.left)+'px';dot.style.top=(e.clientY-r.top)+'px'};
- tp.addEventListener('pointerdown',e=>{e.preventDefault();down=true;moved=false;t0=Date.now();ax=sx=e.clientX;ay=sy=e.clientY;
-  try{tp.setPointerCapture(e.pointerId)}catch(_){}dot=el('i');tp.appendChild(dot);pos(e)});
- tp.addEventListener('pointermove',e=>{if(!down)return;if(dot)pos(e);
-  const dx=e.clientX-ax,dy=e.clientY-ay;
+ const tp=$('touch'),STEP=38,VSTEP=26,pts=new Map();let ax=0,ay=0,sx=0,sy=0,t0=0,moved=false,dot=null,vol=false,vy=0;
+ const flash=()=>{tp.classList.add('flash');setTimeout(()=>tp.classList.remove('flash'),110)};
+ const pos=e=>{if(!dot)return;const r=tp.getBoundingClientRect();dot.style.left=(e.clientX-r.left)+'px';dot.style.top=(e.clientY-r.top)+'px'};
+ const avgY=()=>{let y=0;pts.forEach(p=>y+=p.y);return y/pts.size};
+ tp.addEventListener('pointerdown',e=>{e.preventDefault();try{tp.setPointerCapture(e.pointerId)}catch(_){}
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===1){moved=false;vol=false;t0=Date.now();ax=sx=e.clientX;ay=sy=e.clientY;dot=el('i');tp.appendChild(dot);pos(e)}
+  else{vol=true;moved=true;vy=avgY();if(dot){dot.remove();dot=null}tp.querySelector('b').textContent='Volume'}});
+ tp.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
+  if(vol){if(pts.size<2)return;const d=avgY()-vy;if(Math.abs(d)>=VSTEP){key(d<0?'KEY_VOLUP':'KEY_VOLDOWN',true);vy+=Math.sign(d)*VSTEP;flash()}return}
+  pos(e);const dx=e.clientX-ax,dy=e.clientY-ay;
   if(Math.abs(dx)>=STEP||Math.abs(dy)>=STEP){moved=true;
-   if(Math.abs(dx)>Math.abs(dy)){key(dx>0?'KEY_RIGHT':'KEY_LEFT');ax+=Math.sign(dx)*STEP;ay=e.clientY}
-   else{key(dy>0?'KEY_DOWN':'KEY_UP');ay+=Math.sign(dy)*STEP;ax=e.clientX}flash()}});
- const end=e=>{if(!down)return;down=false;if(dot){dot.remove();dot=null}
-  if(!moved&&Date.now()-t0<350&&Math.hypot(e.clientX-sx,e.clientY-sy)<12){key('KEY_ENTER');flash()}};
+   if(Math.abs(dx)>Math.abs(dy)){key(dx>0?'KEY_RIGHT':'KEY_LEFT',true);ax+=Math.sign(dx)*STEP;ay=e.clientY}
+   else{key(dy>0?'KEY_DOWN':'KEY_UP',true);ay+=Math.sign(dy)*STEP;ax=e.clientX}flash()}});
+ const end=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
+  if(pts.size)return;
+  if(dot){dot.remove();dot=null}
+  tp.querySelector('b').textContent='Swipe to move · Tap to select · Two fingers for volume';
+  if(!vol&&!moved&&Date.now()-t0<350&&Math.hypot(e.clientX-sx,e.clientY-sy)<12){key('KEY_ENTER');flash()}};
  tp.addEventListener('pointerup',end);tp.addEventListener('pointercancel',end);
 }
 
+// ---- Power with undo ----
+let powerT=null;
+function toast(txt,undo){const t=$('toast');t.textContent='';t.append(txt);if(undo)t.append(el('button',{textContent:'Undo',on:{click:undo}}));t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>{t.hidden=true},1900)}
+$('powerBtn').onclick=()=>{
+ if(powerT)return;
+ const name=tvLabel(cur());
+ powerT=setTimeout(()=>{powerT=null;key('KEY_POWER')},1600);
+ toast('Power · '+name,()=>{clearTimeout(powerT);powerT=null;$('toast').hidden=true});
+};
+
+// ---- Swipe the TV pill to switch, tap to choose ----
+{
+ const b=$('tvBtn');let x0=null,y0=0,swiped=false;
+ b.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;swiped=false});
+ b.addEventListener('pointerup',e=>{
+  if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;
+  if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)&&tvs.length>1){
+   swiped=true;const i=tvs.findIndex(t=>t.id===cur().id),n=(i+(dx<0?1:-1)+tvs.length)%tvs.length;
+   selectTv(tvs[n].id,dx<0?40:-40);
+  }});
+ b.addEventListener('click',()=>{if(swiped){swiped=false;return}openSheet('tv')});
+}
+
+// ---- Keep screen awake ----
+let wl=null;
+async function keepAwake(){try{if('wakeLock' in navigator&&!document.hidden&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+document.addEventListener('pointerdown',keepAwake,{once:true});keepAwake();
+
 // ---- Sheets ----
-let sheetView=null;
-function closeSheet(){$('sheet').hidden=$('scrim').hidden=true;sheetView=null}
+let sheetView=null,sheetArg=null;
+function closeSheet(){$('sheet').hidden=$('scrim').hidden=true;sheetView=null;if(setup.id&&!setup.paired)setup.id=null}
 $('scrim').onclick=closeSheet;
-function openSheet(view){
- sheetView=view;const b=$('sheetBody');b.textContent='';
+function refreshSetup(){if(sheetView==='setup')openSheet('setup',sheetArg)}
+function openSheet(view,arg){
+ sheetView=view;sheetArg=arg;const b=$('sheetBody');b.textContent='';
  $('sheet').hidden=$('scrim').hidden=false;
  const item=(label,fn,right)=>el('button',{className:'li',on:{click:fn}},label,right||'');
  if(view==='menu'){
@@ -234,32 +381,44 @@ function openSheet(view){
  }else if(view==='tv'){
   b.append(el('h3',{textContent:'Choose TV'}));
   const l=el('div',{className:'list'});
-  tvs.forEach(t=>l.append(item(tvLabel(t),()=>{selectTv(t.id);closeSheet()},el('small',{},t.id===curId?el('span',{className:'chk',textContent:'✓'}):(t.ip||'')))));
-  b.append(l,el('div',{className:'btns'},el('button',{textContent:'Manage TVs',on:{click:()=>openSheet('manage')}})));
+  tvs.forEach(t=>l.append(item(tvLabel(t),()=>{closeSheet();if(t.id!==curId||!ready())selectTv(t.id)},el('small',{},t.id===curId?el('span',{className:'chk',textContent:'✓'}):(t.ip||'')))));
+  b.append(l,el('p',{className:'note',textContent:'Tip: swipe left or right on the TV name to switch.'}),
+   el('div',{className:'btns'},el('button',{textContent:'Manage TVs',on:{click:()=>openSheet('manage')}})));
  }else if(view==='manage'){
   b.append(el('h3',{textContent:'Manage TVs'}));
   tvs.forEach(t=>{
-   const a=el('a',{target:'_blank',rel:'noopener'});
-   const upd=()=>{a.href=validIp(t.ip)?`https://${t.ip}:8002/api/v2/`:'#';a.textContent='Trust certificate ↗'};upd();
-   b.append(el('div',{className:'tvrow'},
-    el('input',{value:t.name,placeholder:'Name',on:{input:e=>{t.name=e.target.value.trim();S.set('tvs',tvs);$('tvName').textContent=tvLabel(cur())}}}),
-    el('input',{value:t.ip,placeholder:'192.168.1.50',inputMode:'decimal',on:{input:e=>{t.ip=e.target.value.trim();S.set('tvs',tvs);upd()}}}),
-    el('button',{textContent:'✕','aria-label':'Remove',on:{click:()=>{tvs=tvs.filter(z=>z!==t);S.set('tvs',tvs);if(curId===t.id){curId=tvs[0]&&tvs[0].id;S.set('cur',curId)}openSheet('manage')}}}),
-    a));
+   b.append(el('div',{className:'tvcard'},
+    el('input',{value:t.name,placeholder:'Name',on:{input:e=>{t.name=e.target.value.trim();S.set('tvs',tvs);setState($('dot').className,$('tvState').textContent)}}}),
+    el('input',{value:t.ip,placeholder:'192.168.1.50',inputMode:'decimal',on:{input:e=>{t.ip=e.target.value.trim();S.set('tvs',tvs)}}}),
+    el('div',{className:'acts'},
+     el('button',{className:hasToken(t)?'':'pri',textContent:hasToken(t)?'Set up again':'Set up',on:{click:()=>openSheet('setup',t.id)}}),
+     el('button',{textContent:'Reset pairing',on:{click:e=>{S.del('token_'+t.ip);e.target.textContent='Pairing reset'}}}),
+     el('button',{className:'del','aria-label':'Remove '+tvLabel(t),textContent:'✕',on:{click:()=>{tvs=tvs.filter(z=>z!==t);S.set('tvs',tvs);if(curId===t.id){curId=tvs[0]&&tvs[0].id;S.set('cur',curId);connect()}openSheet('manage')}}}))));
   });
-  b.append(el('div',{className:'btns'},
-   el('button',{textContent:'＋ Add TV',on:{click:()=>{tvs.push({id:uid(),name:'TV '+(tvs.length+1),ip:''});S.set('tvs',tvs);openSheet('manage')}}}),
-   el('button',{className:'pri',textContent:'Connect',on:{click:()=>{closeSheet();selectTv(curId)}}})),
-   el('div',{className:'btns'},el('button',{textContent:'Reset pairing for '+tvLabel(cur()),on:{click:()=>{const t=cur();if(t)S.del('token_'+t.ip);closeSheet();connect()}}})),
-   el('p',{className:'note',textContent:'For a new TV: tap Trust certificate once in this browser, then Connect and press Allow on the TV.'}));
+  b.append(el('div',{className:'btns'},el('button',{textContent:'＋ Add TV',on:{click:()=>{tvs.push({id:uid(),name:'TV '+(tvs.length+1),ip:''});S.set('tvs',tvs);openSheet('manage')}}})));
+ }else if(view==='setup'){
+  const tv=tvs.find(t=>t.id===arg);if(!tv){closeSheet();return}
+  if(setup.id!==tv.id)setup={id:tv.id,opened:false,paired:false};
+  const st=(n)=>{const done=n===1?setup.opened:n===2?setup.opened:setup.paired;const now=!done&&(n===1||(n===2&&!setup.opened)||(n===3&&setup.opened));return 'step'+(done?' done':now?' now':'')};
+  const ipOk=validIp(tv.ip);
+  b.append(el('h3',{textContent:'Set up '+tvLabel(tv)}),el('div',{className:'steps'},
+   el('div',{className:st(1)},el('i',{textContent:setup.opened?'✓':'1'}),el('div',{},el('b',{textContent:'Trust the TV\u2019s certificate'}),
+    el('span',{textContent:'Opens the TV page. Tap Show Details → visit this website. A page of text means it worked. Then come back here.'}),
+    el('div',{className:'btns'},ipOk?el('a',{href:`https://${tv.ip}:8002/api/v2/`,target:'_blank',rel:'noopener',textContent:'Open TV page ↗'}):el('span',{textContent:'Add the IP address in Manage TVs first.'})))),
+   el('div',{className:st(2)},el('i',{textContent:setup.opened?'✓':'2'}),el('div',{},el('b',{textContent:'Connect'}),
+    el('span',{textContent:setup.opened?'Connected to the TV.':'Connects this remote to the TV.'}),
+    setup.opened?null:el('div',{className:'btns'},el('button',{className:'pri',textContent:'Connect',on:{click:()=>{selectTv(tv.id)}}})))),
+   el('div',{className:st(3)},el('i',{textContent:setup.paired?'✓':'3'}),el('div',{},el('b',{textContent:'Press Allow on the TV'}),
+    el('span',{textContent:setup.paired?'All set. You can close this.':'Use the TV\u2019s own remote to choose Allow.'})))),
+   el('div',{className:'btns'},el('button',{textContent:setup.paired?'Done':'Close',on:{click:closeSheet}})));
  }else if(view==='type'){
   const inp=el('input',{placeholder:'Type to search on TV…',autocomplete:'off',autocorrect:'off',enterKeyHint:'send'});
   const go=e=>{e&&e.preventDefault();const txt=inp.value;if(!txt)return;
-   if(send({method:'ms.remote.control',params:{Cmd:btoa(unescape(encodeURIComponent(txt))),DataOfCmd:'base64',TypeOfRemote:'SendInputString'}})){
-    send({method:'ms.remote.control',params:{TypeOfRemote:'SendInputEnd'}});closeSheet()}};
+   send({method:'ms.remote.control',params:{Cmd:btoa(unescape(encodeURIComponent(txt))),DataOfCmd:'base64',TypeOfRemote:'SendInputString'}});
+   send({method:'ms.remote.control',params:{TypeOfRemote:'SendInputEnd'}});closeSheet()};
   b.append(el('h3',{textContent:'Type on TV'}),el('form',{on:{submit:go}},inp,el('div',{className:'btns'},el('button',{className:'pri',type:'submit',textContent:'Send'}))),
    el('p',{className:'note',textContent:'Open a search box on the TV first.'}));
-  setTimeout(()=>inp.focus(),50);
+  setTimeout(()=>inp.focus(),60);
  }else if(view==='nums'){
   const g=el('div',{className:'nums'});
   ['1','2','3','4','5','6','7','8','9','PRECH','0','ENTER'].forEach(n=>g.append(el('button',{className:n.length>1?'t':'',textContent:n==='PRECH'?'Prev':n==='ENTER'?'OK':n,'data-k':'KEY_'+n})));
@@ -272,11 +431,10 @@ function openSheet(view){
 }
 $('menuBtn').onclick=()=>openSheet('menu');
 $('numBtn').onclick=()=>openSheet('nums');
-$('tvBtn').onclick=()=>openSheet('tv');
 $('searchBtn').onclick=()=>openSheet('type');
 
 // ---- Start ----
-connect();
+setState('wait','');connect();
 }
 </script>
 </body>
