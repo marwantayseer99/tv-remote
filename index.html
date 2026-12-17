@@ -29,10 +29,7 @@ svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke
 .tv i{width:7px;height:7px;border-radius:50%;background:#636366}.tv i.on{background:#30d158}.tv i.wait{background:#ffd60a}
 #status{text-align:center;font-size:12px;color:var(--dim);margin:-4px 0}
 #status:empty{display:none}
-.apps{display:flex;justify-content:space-between;padding:0 6px}
-.app{width:clamp(46px,6.6dvh,58px);aspect-ratio:1;border-radius:24%;overflow:hidden;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;letter-spacing:-.02em;box-shadow:0 4px 12px rgba(0,0,0,.45),0 0 0 .5px rgba(255,255,255,.12) inset}
-.app img{width:100%;height:100%;object-fit:cover}
-.app:active,.rb:active{transform:scale(.92)}
+.rb:active{transform:scale(.92)}
 .navwrap{position:relative;display:flex;justify-content:center}
 .src{position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--dim)}
 .src svg{width:19px;height:19px}
@@ -91,8 +88,6 @@ svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke
  </div>
  <div id="status"></div>
 
- <div class="apps" id="apps"></div>
-
  <div class="navwrap">
   <button class="src" data-k="KEY_SOURCE" aria-label="Source"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2"/></svg></button>
   <div class="pad" id="dpad">
@@ -139,14 +134,6 @@ const S={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.pars
  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const el=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const k in props){if(k==='on')for(const ev in props.on)e.addEventListener(ev,props.on[ev]);else if(k in e)e[k]=props[k];else e.setAttribute(k,props[k])}kids.forEach(c=>e.append(c));return e};
 const NAME=btoa('iPhone Remote');
-const DEFAULT_APPS=[
- {name:'Netflix',appId:'3201907018807',type:2,fav:true},
- {name:'YouTube',appId:'111299001912',type:2,fav:true},
- {name:'Prime Video',appId:'3201910019365',type:2,fav:true},
- {name:'Disney+',appId:'3201901017640',type:2,fav:true},
- {name:'Spotify',appId:'3201606009684',type:2},
- {name:'Browser',appId:'org.tizen.browser',type:4}
-];
 const uid=()=>Math.random().toString(36).slice(2,9);
 const validIp=ip=>/^\d{1,3}(\.\d{1,3}){3}$/.test(ip);
 
@@ -156,7 +143,7 @@ if(!tvs){tvs=[{id:uid(),name:'TV 1',ip:'192.168.1.116'},{id:uid(),name:'TV 2',ip
 let curId=S.get('cur',tvs[0]&&tvs[0].id);
 const cur=()=>tvs.find(t=>t.id===curId)||tvs[0];
 const tvLabel=t=>t?(t.name||t.ip||'TV'):'Add a TV';
-function selectTv(id){curId=id;S.set('cur',id);renderApps();connect()}
+function selectTv(id){curId=id;S.set('cur',id);connect()}
 
 // ---- Connection ----
 let ws=null;
@@ -177,11 +164,8 @@ function connect(){
   if(sock!==ws)return;
   let m;try{m=JSON.parse(ev.data)}catch(e){return}
   const e=m.event;
-  if(e==='ms.channel.connect'){if(m.data&&m.data.token)S.set('token_'+tv.ip,String(m.data.token));setStatus('','on');
-   if(!apps.some(a=>a.icon))setTimeout(()=>send({method:'ms.channel.emit',params:{event:'ed.installedApp.get',to:'host'}}),400);else wantIcons()}
+  if(e==='ms.channel.connect'){if(m.data&&m.data.token)S.set('token_'+tv.ip,String(m.data.token));setStatus('','on')}
   else if(e==='ms.channel.unauthorized')setStatus('TV refused · ⋮ → Manage TVs → Reset pairing');
-  else if(e==='ed.installedApp.get'){const l=(m.data&&m.data.data)||[];if(l.length)mergeApps(l.map(a=>({name:String(a.name),appId:String(a.appId),type:a.app_type,icon:a.icon?String(a.icon):''})));wantIcons()}
-  else if(e==='ed.apps.icon')gotIcon(m.data)
   else if(e==='ms.remote.imeStart'){if($('sheet').hidden)openSheet('type')}
  };
  sock.onclose=()=>{if(sock!==ws)return;
@@ -190,7 +174,6 @@ function connect(){
 const ready=()=>ws&&ws.readyState===1;
 function send(o){if(!ready()){if(!ws||ws.readyState>1)connect();return false}ws.send(JSON.stringify(o));return true}
 function key(k){send({method:'ms.remote.control',params:{Cmd:'Click',DataOfCmd:k,Option:'false',TypeOfRemote:'SendRemoteKey'}})}
-function launch(a){send({method:'ms.channel.emit',params:{event:'ed.apps.launch',to:'host',data:{appId:a.appId,action_type:a.type==4?'NATIVE_LAUNCH':'DEEP_LINK'}}})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ready())connect()});
 
 // ---- Keys ----
@@ -227,41 +210,6 @@ applyMode();
  tp.addEventListener('pointerup',end);tp.addEventListener('pointercancel',end);
 }
 
-// ---- App shortcuts ----
-const appsKey=()=>'apps_'+((cur()&&cur().ip)||'none');
-let apps=[];
-function loadApps(){apps=S.get(appsKey(),null)||DEFAULT_APPS.map(a=>({...a}))}
-function saveApps(){S.set(appsKey(),apps)}
-function mergeApps(list){
- const byId=new Map(apps.map(a=>[a.appId,a]));
- list.forEach(a=>{const o=byId.get(a.appId);if(o){o.name=a.name;o.type=a.type;o.icon=a.icon}else apps.push({...a})});
- saveApps();renderApps();if(sheetView==='apps')openSheet('apps');
-}
-const BRAND={'3201907018807':['#b20710','Netflix'],'111299001912':['#d9001b','YouTube'],'3201910019365':['#1a98ff','Prime'],'3201901017640':['#0b1f5c','Disney+'],'3201606009684':['#1aa34a','Spotify'],'org.tizen.browser':['#0a84ff','Web']};
-const ICONS_KEY='icons';let icons=S.get(ICONS_KEY,{}),asked={};
-function tile(a){
- const b=el('button',{className:'app','aria-label':a.name,title:a.name,on:{click:()=>launch(a)}});
- if(icons[a.appId]){b.append(el('img',{src:icons[a.appId],alt:''}));return b}
- const br=BRAND[a.appId];
- const h=[...String(a.name)].reduce((x,c)=>x*31+c.charCodeAt(0)|0,7);
- b.style.background=br?br[0]:`hsl(${Math.abs(h)%360} 55% 42%)`;
- b.textContent=br?br[1]:String(a.name).replace(/[^A-Za-z0-9]/g,'').slice(0,2)||'?';
- b.style.fontSize=b.textContent.length>5?'11px':b.textContent.length>3?'13px':'17px';
- return b;
-}
-function wantIcons(){apps.filter(a=>a.fav&&a.icon&&!icons[a.appId]&&!asked[a.appId]).slice(0,4).forEach(a=>{
- if(send({method:'ms.channel.emit',params:{event:'ed.apps.icon',to:'host',data:{iconPath:a.icon}}}))asked[a.appId]=1})}
-function gotIcon(d){
- if(!d||!d.imageBase64||!d.iconPath)return;
- const a=apps.find(x=>x.icon===d.iconPath);if(!a)return;
- icons[a.appId]='data:image/'+(/png/i.test(d.imageType||'')?'png':'jpeg')+';base64,'+d.imageBase64;
- S.set(ICONS_KEY,icons);renderApps();
-}
-function renderApps(){
- loadApps();const box=$('apps');box.textContent='';
- apps.filter(a=>a.fav&&!a.hidden).slice(0,4).forEach(a=>box.appendChild(tile(a)));
- box.hidden=!box.children.length;
-}
 // ---- Sheets ----
 let sheetView=null;
 function closeSheet(){$('sheet').hidden=$('scrim').hidden=true;sheetView=null}
@@ -275,7 +223,6 @@ function openSheet(view){
    item(padMode==='dpad'?'Use touchpad':'Use arrow pad',()=>{padMode=padMode==='dpad'?'touch':'dpad';S.set('padMode',padMode);applyMode();closeSheet()}),
    item('Number pad',()=>openSheet('nums')),
    item('Inputs (HDMI)',()=>openSheet('inputs')),
-   item('Choose app shortcuts',()=>openSheet('apps')),
    item('Manage TVs',()=>openSheet('manage')),
    item('TV settings menu',()=>{key('KEY_MENU');closeSheet()})));
  }else if(view==='tv'){
@@ -315,14 +262,6 @@ function openSheet(view){
   const l=el('div',{className:'list'});
   [['Source menu','KEY_SOURCE'],['HDMI 1','KEY_HDMI1'],['HDMI 2','KEY_HDMI2'],['HDMI 3','KEY_HDMI3']].forEach(([n,k])=>l.append(item(n,()=>{key(k);closeSheet()})));
   b.append(el('h3',{textContent:'Inputs'}),l);
- }else if(view==='apps'){
-  loadApps();
-  const l=el('div',{className:'list'});
-  const favCount=()=>apps.filter(a=>a.fav).length;
-  apps.forEach(a=>{const s=el('span',{className:'star'+(a.fav?' on':''),textContent:'★'});
-   l.append(item(a.name,()=>{if(!a.fav&&favCount()>=4)return;a.fav=!a.fav;saveApps();renderApps();wantIcons();s.className='star'+(a.fav?' on':'')},el('small',{},s)))});
-  b.append(el('h3',{textContent:'App shortcuts (up to 4)'}),l,
-   el('div',{className:'btns'},el('button',{textContent:'Load installed apps',on:{click:()=>send({method:'ms.channel.emit',params:{event:'ed.installedApp.get',to:'host'}})}})));
  }
 }
 $('menuBtn').onclick=()=>openSheet('menu');
@@ -330,7 +269,7 @@ $('tvBtn').onclick=()=>openSheet('tv');
 $('searchBtn').onclick=()=>openSheet('type');
 
 // ---- Start ----
-renderApps();connect();
+connect();
 }
 </script>
 </body>
