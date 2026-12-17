@@ -138,16 +138,6 @@ svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke
  .banner{left:0;right:auto;width:min(420px,60vw)}
 }
 
-.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--list);border-radius:12px;padding:4px;margin-bottom:12px}
-.seg button{height:36px;border-radius:9px;font-size:14px;color:var(--dim)}
-.seg button.sel{background:var(--card2);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:0 16px;border-bottom:.5px solid var(--line);font-size:17px}
-.row:last-child{border:0}
-.row input[type=text]{width:55%;text-align:right;padding:8px 10px;font-size:16px}
-.sheet .row input[type=range]{padding:0;background:none;box-shadow:none;flex:1;max-width:60%;accent-color:var(--blue)}
-.sw{position:relative;width:51px;height:31px;border-radius:16px;background:var(--press);flex:none;transition:background .2s}
-.sw::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
-.sw.on{background:var(--green)}.sw.on::after{transform:translateX(20px)}
 </style>
 </head>
 <body>
@@ -421,7 +411,6 @@ function openSheet(view,arg){
  const item=(label,fn,right)=>el('button',{className:'li',on:{click:fn}},label,right||'');
  if(view==='menu'){
   b.append(el('h3',{textContent:'More'}),el('div',{className:'list'},
-   item('Screensaver',()=>openSheet('saver')),
    item('Inputs (HDMI)',()=>openSheet('inputs')),
    item('Manage TVs',()=>openSheet('manage')),
    item('TV settings menu',()=>{key('KEY_MENU');closeSheet()})));
@@ -470,32 +459,6 @@ function openSheet(view,arg){
   const g=el('div',{className:'nums'});
   ['1','2','3','4','5','6','7','8','9','PRECH','0','ENTER'].forEach(n=>g.append(el('button',{className:n.length>1?'t':'',textContent:n==='PRECH'?'Prev':n==='ENTER'?'OK':n,'data-k':'KEY_'+n})));
   b.append(el('h3',{textContent:'Number pad'}),g);bindKeys(g);
- }else if(view==='saver'){
-  const cfg=Object.assign({s:'clock',d:true,h:false,m:'',b:100},S.get('saver',{}));
-  const save=()=>S.set('saver',cfg);
-  const STY=[['clock','Clock'],['aurora','Aurora'],['photo','Photos'],['night','Night']];
-  const seg=el('div',{className:'seg'});
-  const paint=()=>[...seg.children].forEach((c,i)=>c.className=STY[i][0]===cfg.s?'sel':'');
-  STY.forEach(([v,n])=>seg.append(el('button',{textContent:n,on:{click:()=>{cfg.s=v;save();paint()}}})));paint();
-  const sw=(k)=>{const b=el('button',{className:'sw'+(cfg[k]?' on':''),role:'switch','aria-checked':String(!!cfg[k])});b.onclick=()=>{cfg[k]=!cfg[k];save();b.className='sw'+(cfg[k]?' on':'');b.setAttribute('aria-checked',String(cfg[k]))};return b};
-  const msg=el('input',{type:'text',value:cfg.m,placeholder:'Good night',maxLength:80,on:{input:e=>{cfg.m=e.target.value;save()}}});
-  const br=el('input',{type:'range',min:10,max:100,step:5,value:cfg.b,'aria-label':'Brightness',on:{input:e=>{cfg.b=+e.target.value;save()}}});
-  const show=()=>{
-   const u=new URL('saver.html',location.href);
-   u.search=new URLSearchParams({s:cfg.s,d:cfg.d?'1':'0',h:cfg.h?'24':'12',m:cfg.m.trim(),b:String(cfg.b)}).toString();
-   send({method:'ms.channel.emit',params:{event:'ed.apps.launch',to:'host',data:{appId:'org.tizen.browser',action_type:'NATIVE_LAUNCH',metaTag:u.href}}});
-   closeSheet();toast('Screensaver on '+tvLabel(cur()));
-  };
-  b.append(el('h3',{textContent:'Screensaver'}),seg,
-   el('div',{className:'list'},
-    el('div',{className:'row'},'Show date',sw('d')),
-    el('div',{className:'row'},'24-hour clock',sw('h')),
-    el('div',{className:'row'},'Message',msg),
-    el('div',{className:'row'},'Brightness',br)),
-   el('div',{className:'btns'},
-    el('button',{textContent:'Stop',on:{click:()=>{key('KEY_EXIT');closeSheet();toast('Screensaver stopped')}}}),
-    el('button',{className:'pri',textContent:'Show on TV',on:{click:show}})),
-   el('p',{className:'note',textContent:'Opens in the TV\u2019s web browser. To change the style while it\u2019s showing, pick a new one and tap Show on TV again.'}));
  }else if(view==='inputs'){
   const l=el('div',{className:'list'});
   [['Source menu','KEY_SOURCE'],['HDMI 1','KEY_HDMI1'],['HDMI 2','KEY_HDMI2'],['HDMI 3','KEY_HDMI3']].forEach(([n,k])=>l.append(item(n,()=>{key(k);closeSheet()})));
