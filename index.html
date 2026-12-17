@@ -103,7 +103,7 @@ svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke
  <div class="row3">
   <button class="rb" data-k="KEY_RETURN" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
   <button class="rb home" data-k="KEY_HOME" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-7h6v7"/></svg></button>
-  <button class="rb" data-k="KEY_PLAY_BACK" aria-label="Play or pause"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M4 5v14l9-7z"/><rect x="15" y="5" width="2.4" height="14"/><rect x="19" y="5" width="2.4" height="14"/></svg></button>
+  <button class="rb" id="numBtn" aria-label="Number pad" style="font-size:15px;font-weight:600;letter-spacing:.02em">123</button>
  </div>
 </section>
 
@@ -228,7 +228,6 @@ function openSheet(view){
  const item=(label,fn,right)=>el('button',{className:'li',on:{click:fn}},label,right||'');
  if(view==='menu'){
   b.append(el('h3',{textContent:'More'}),el('div',{className:'list'},
-   item('Number pad',()=>openSheet('nums')),
    item('Inputs (HDMI)',()=>openSheet('inputs')),
    item('Manage TVs',()=>openSheet('manage')),
    item('TV settings menu',()=>{key('KEY_MENU');closeSheet()})));
@@ -272,6 +271,7 @@ function openSheet(view){
  }
 }
 $('menuBtn').onclick=()=>openSheet('menu');
+$('numBtn').onclick=()=>openSheet('nums');
 $('tvBtn').onclick=()=>openSheet('tv');
 $('searchBtn').onclick=()=>openSheet('type');
 
