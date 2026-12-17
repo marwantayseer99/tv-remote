@@ -11,6 +11,8 @@
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <style>
 :root{--bg:#000;--low:#0f0f10;--card:#1c1c1e;--card2:#2c2c2e;--ink:#f5f5f7;--dim:#98989f;--faint:#48484a;--red:#ff453a;--blue:#0a84ff;--green:#30d158;--amber:#ffd60a;
  --padA:#1f1f21;--padB:#18181a;--okc:#141416;--arrow:#8e8e93;--line:rgba(255,255,255,.08);--sheet:rgba(36,36,38,.92);--list:#2c2c2e;--press:#3a3a3c;--field:#1c1c1e;
@@ -119,6 +121,22 @@ svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke
 .nums button{width:70px;height:70px;border-radius:50%;background:var(--card);box-shadow:var(--sh);font-size:26px;font-weight:400}
 .nums button.t{font-size:14px}
 .note{font-size:13px;color:var(--dim);margin:10px 4px 0}
+
+.hud{position:fixed;z-index:8;left:50%;top:42%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:30px;background:var(--sheet);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);box-shadow:0 20px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;transform:scale(.9);transition:opacity .2s,transform .2s;pointer-events:none}
+.hud.show{opacity:1;transform:none}
+.hud svg{width:56px;height:56px}
+.hud b{font-size:22px;font-weight:700}
+@media (orientation:landscape) and (max-height:520px){
+ body{flex-direction:row}
+ .up{padding:calc(env(safe-area-inset-top) + 6px) 12px 8px calc(env(safe-area-inset-left) + 16px);gap:6px}
+ .pad,.touch{width:min(58dvh,300px);height:min(58dvh,300px)}
+ .touch{width:min(80dvh,360px)}
+ .row3{justify-content:center;gap:28px}
+ .rb{--b:clamp(40px,12dvh,56px)}
+ .low{--b:clamp(40px,13dvh,56px);margin:0;border-top:0;border-left:.5px solid var(--line);border-radius:26px 0 0 26px;width:min(44vw,320px);padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 14px) 20px;display:grid;grid-template-columns:1fr 1fr;place-items:center;align-content:center;gap:14px}
+ .pill{height:calc(var(--b)*2 + 14px)}
+ .banner{left:0;right:auto;width:min(420px,60vw)}
+}
 </style>
 </head>
 <body>
@@ -147,7 +165,7 @@ svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke
  </div>
 
  <div class="row3">
-  <button class="rb" data-k="KEY_RETURN" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+  <button class="rb" id="backBtn" aria-label="Back (hold to exit app)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
   <button class="rb home" data-k="KEY_HOME" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></svg></button>
   <button class="rb" id="numBtn" aria-label="Number pad" style="font-size:15px;font-weight:600;letter-spacing:.02em">123</button>
  </div>
@@ -171,6 +189,7 @@ svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke
 <div class="scrim" id="scrim" hidden></div>
 <div class="sheet" id="sheet" hidden><div class="grab"></div><div id="sheetBody"></div></div>
 <div class="toast" id="toast" hidden></div>
+<div class="hud" id="hud" aria-live="polite"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path id="hudWave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><b id="hudTxt"></b></div>
 
 <script>
 {
@@ -266,8 +285,24 @@ function send(o,canQueue=true){
  if(!ws){attempt=0;hideBanner();connect()}
  return false;
 }
-const key=(k,rep)=>send({method:'ms.remote.control',params:{Cmd:'Click',DataOfCmd:k,Option:'false',TypeOfRemote:'SendRemoteKey'}},!rep);
+const key=(k,rep)=>{if(HUD[k]&&window.showHud)showHud(HUD[k][0],!!HUD[k][1]);return send({method:'ms.remote.control',params:{Cmd:'Click',DataOfCmd:k,Option:'false',TypeOfRemote:'SendRemoteKey'}},!rep)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;keepAwake();if(!ready()){attempt=0;connect()}});
+
+
+// ---- Volume overlay ----
+{
+ const hud=$('hud');let h=null;
+ window.showHud=(txt,wave=true)=>{$('hudTxt').textContent=txt;$('hudWave').style.display=wave?'':'none';hud.classList.add('show');clearTimeout(h);h=setTimeout(()=>hud.classList.remove('show'),750)};
+}
+const HUD={KEY_VOLUP:['Volume +',1],KEY_VOLDOWN:['Volume −',1],KEY_MUTE:['Mute',0]};
+
+// ---- Back: tap = back, hold = exit the app ----
+{
+ const b=$('backBtn');let t=null,held=false;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();held=false;glow(b);t=setTimeout(()=>{held=true;key('KEY_EXIT');glow(b);toast('Exiting app')},600)});
+ const up=()=>{if(t==null)return;clearTimeout(t);t=null;if(!held)key('KEY_RETURN')};
+ b.addEventListener('pointerup',up);b.addEventListener('pointercancel',()=>{clearTimeout(t);t=null});b.addEventListener('pointerleave',()=>{clearTimeout(t);t=null});
+}
 
 // ---- Feedback ----
 function glow(b){b.classList.add('hit');clearTimeout(b._g);b._g=setTimeout(()=>b.classList.remove('hit'),200)}
