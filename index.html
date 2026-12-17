@@ -31,7 +31,7 @@ svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke
 #status:empty{display:none}
 .rb:active{transform:scale(.92)}
 .navwrap{position:relative;display:flex;justify-content:center}
-.src{position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--dim)}
+.src{position:absolute;z-index:2;left:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--dim)}
 .src svg{width:19px;height:19px}
 .pad{position:relative;width:min(74vw,35dvh,300px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#1f1f21 0 34%,#18181a 35% 100%);box-shadow:var(--sh)}
 .pad .ar{position:absolute;width:34%;height:34%;display:grid;place-items:center;color:#8e8e93;border-radius:50%}
@@ -40,7 +40,7 @@ svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke
 .pad .u{top:0;left:33%}.pad .d{bottom:0;left:33%}.pad .l{left:0;top:33%}.pad .r{right:0;top:33%}
 .ok{position:absolute;inset:31%;border-radius:50%;background:#141416;box-shadow:0 0 0 1px rgba(255,255,255,.06),inset 0 2px 6px rgba(0,0,0,.6)}
 .ok:active{background:#232325}
-.touch{width:100%;height:min(74vw,35dvh,300px);border-radius:28px;background:var(--card);touch-action:none;position:relative;overflow:hidden;box-shadow:var(--sh)}
+.touch{width:100%;margin-left:0;height:min(74vw,35dvh,300px);border-radius:28px;background:var(--card);touch-action:none;position:relative;overflow:hidden;box-shadow:var(--sh)}
 .touch.flash{background:#222224}
 .touch b{position:absolute;inset:0;display:grid;place-items:center;font-weight:500;font-size:13px;color:#48484a}
 .touch i{position:absolute;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.09);transform:translate(-50%,-50%);pointer-events:none}
@@ -89,7 +89,7 @@ svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke
  <div id="status"></div>
 
  <div class="navwrap">
-  <button class="src" data-k="KEY_SOURCE" aria-label="Source"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2"/></svg></button>
+  <button class="src" id="modeBtn" aria-label="Switch to touchpad"></button>
   <div class="pad" id="dpad">
    <button class="ar u" data-k="KEY_UP" data-rep aria-label="Up"><svg viewBox="0 0 24 24"><path d="M12 7l7 9H5z"/></svg></button>
    <button class="ar l" data-k="KEY_LEFT" data-rep aria-label="Left"><svg viewBox="0 0 24 24"><path d="M7 12l9-7v14z"/></svg></button>
@@ -195,8 +195,13 @@ bindKeys(document);
 
 // ---- Touchpad ----
 let padMode=S.get('padMode','dpad');
-function applyMode(){$('dpad').hidden=padMode!=='dpad';$('touch').hidden=padMode==='dpad';document.querySelector('.src').hidden=padMode!=='dpad'}
+const IC_TOUCH='<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="11" r="2.2" fill="currentColor" stroke="none"/></svg>';
+const IC_PAD='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>';
+function applyMode(){const d=padMode==='dpad';$('dpad').hidden=!d;$('touch').hidden=d;
+ const b=$('modeBtn');b.innerHTML=d?IC_TOUCH:IC_PAD;b.setAttribute('aria-label',d?'Switch to touchpad':'Switch to arrow pad');
+ b.style.left=d?'0':'10px';b.style.top=d?'0':'10px'}
 applyMode();
+$('modeBtn').onclick=()=>{padMode=padMode==='dpad'?'touch':'dpad';S.set('padMode',padMode);applyMode()};
 {
  const tp=$('touch'),STEP=38;let ax=0,ay=0,sx=0,sy=0,t0=0,moved=false,down=false,dot=null;
  const flash=()=>{tp.classList.add('flash');setTimeout(()=>tp.classList.remove('flash'),90)};
@@ -223,7 +228,6 @@ function openSheet(view){
  const item=(label,fn,right)=>el('button',{className:'li',on:{click:fn}},label,right||'');
  if(view==='menu'){
   b.append(el('h3',{textContent:'More'}),el('div',{className:'list'},
-   item(padMode==='dpad'?'Use touchpad':'Use arrow pad',()=>{padMode=padMode==='dpad'?'touch':'dpad';S.set('padMode',padMode);applyMode();closeSheet()}),
    item('Number pad',()=>openSheet('nums')),
    item('Inputs (HDMI)',()=>openSheet('inputs')),
    item('Manage TVs',()=>openSheet('manage')),
