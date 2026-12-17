@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>TV Remote</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TV Remote">
+<meta name="theme-color" content="#12151c">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#12151c;--key:#232834;--key2:#2c3240;--ink:#e8ecf3;--dim:#8a93a6;--red:#ff5a4e;--ok:#3ad07a;--warn:#ffb648}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;
+ padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 20px)}
+main{max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+button{font:inherit;color:var(--ink);background:var(--key);border:0;border-radius:16px;min-height:52px;cursor:pointer;touch-action:manipulation}
+button:active{background:var(--key2);transform:scale(.96)}
+.top{display:flex;align-items:center;gap:10px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--dim);flex:none}
+.dot.on{background:var(--ok)}.dot.wait{background:var(--warn)}
+#status{flex:1;font-size:14px;color:var(--dim)}
+.gear{min-height:40px;width:44px;background:transparent;font-size:20px}
+.setup{background:#1a1e27;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.setup[hidden]{display:none}
+.setup label{font-size:13px;color:var(--dim)}
+.setup input{font:16px -apple-system,system-ui;padding:12px;border-radius:12px;border:1px solid #333a48;background:#0e1117;color:var(--ink);-webkit-user-select:text;user-select:text}
+.setup .row{display:flex;gap:8px}.setup .row>*{flex:1}
+.setup a{color:#7fb2ff;font-size:14px}
+.setup ol{margin:0;padding-left:20px;font-size:14px;color:var(--dim)}
+.setup .go{background:#2f6df6}
+.r3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.power{background:var(--red);font-weight:600}
+.pad{position:relative;width:min(78vw,280px);aspect-ratio:1;margin:0 auto;border-radius:50%;background:var(--key)}
+.pad button{position:absolute;background:transparent;border-radius:12px;font-size:22px;width:33%;height:33%}
+.pad .u{top:0;left:33.5%}.pad .d{bottom:0;left:33.5%}.pad .l{left:0;top:33.5%}.pad .r{right:0;top:33.5%}
+.pad .ok{top:30%;left:30%;width:40%;height:40%;border-radius:50%;background:var(--key2);font-size:17px;font-weight:600}
+.vol{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.rock{display:flex;flex-direction:column;background:var(--key);border-radius:26px;overflow:hidden}
+.rock button{background:transparent;border-radius:0;min-height:58px;font-size:22px}
+.rock span{text-align:center;font-size:11px;color:var(--dim);letter-spacing:.04em}
+.mid{display:flex;flex-direction:column;gap:12px;justify-content:center}
+h2{font-size:13px;color:var(--dim);font-weight:500;margin:4px 0 -8px}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.apps button{font-size:14px;padding:6px;min-height:48px}
+.small{font-size:13px;color:var(--dim);text-align:center}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><span class="dot" id="dot"></span><span id="status">Not connected</span><button class="gear" id="gear" aria-label="Settings">⚙︎</button></div>
+
+<section class="setup" id="setup">
+ <label for="ip">TV IP address</label>
+ <input id="ip" inputmode="decimal" placeholder="192.168.1.50" autocomplete="off">
+ <ol>
+  <li>Enter the IP address, then tap <b>Trust TV certificate</b>. Safari will warn that the connection isn't private. Tap <i>Show Details → visit this website</i>. A blank page or some text means it worked. Come back to this tab.</li>
+  <li>Tap <b>Connect</b>, then choose <b>Allow</b> on the TV.</li>
+ </ol>
+ <div class="row"><a id="trust" href="#" target="_blank" rel="noopener">Trust TV certificate ↗</a></div>
+ <div class="row"><button class="go" id="connect">Connect</button><button id="forget">Reset pairing</button></div>
+</section>
+
+<div class="r3">
+ <button class="power" data-k="KEY_POWER">⏻ Power</button>
+ <button data-k="KEY_SOURCE">Source</button>
+ <button data-k="KEY_HOME">⌂ Home</button>
+</div>
+
+<div class="pad">
+ <button class="u" data-k="KEY_UP" data-rep aria-label="Up">▲</button>
+ <button class="l" data-k="KEY_LEFT" data-rep aria-label="Left">◀</button>
+ <button class="ok" data-k="KEY_ENTER">OK</button>
+ <button class="r" data-k="KEY_RIGHT" data-rep aria-label="Right">▶</button>
+ <button class="d" data-k="KEY_DOWN" data-rep aria-label="Down">▼</button>
+</div>
+
+<div class="r3">
+ <button data-k="KEY_RETURN">↩ Back</button>
+ <button data-k="KEY_PLAY_BACK">⏯ Play/Pause</button>
+ <button data-k="KEY_MENU">Settings</button>
+</div>
+
+<div class="vol">
+ <div class="rock"><button data-k="KEY_VOLUP" data-rep aria-label="Volume up">＋</button><span>VOL</span><button data-k="KEY_VOLDOWN" data-rep aria-label="Volume down">－</button></div>
+ <div class="mid"><button data-k="KEY_MUTE">🔇 Mute</button><button data-k="KEY_INFO">Info</button></div>
+ <div class="rock"><button data-k="KEY_CHUP" data-rep aria-label="Channel up">⌃</button><span>CH</span><button data-k="KEY_CHDOWN" data-rep aria-label="Channel down">⌄</button></div>
+</div>
+
+<h2>Inputs</h2>
+<div class="r3">
+ <button data-k="KEY_HDMI1">HDMI 1</button>
+ <button data-k="KEY_HDMI2">HDMI 2</button>
+ <button data-k="KEY_HDMI3">HDMI 3</button>
+</div>
+
+<h2>Apps</h2>
+<div class="apps" id="apps"></div>
+<button id="loadApps">Load my installed apps</button>
+<p class="small">Power on only works if the TV is still on the network. Turn on Settings → General → External Device Manager → Power On with Mobile.</p>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NAME=btoa('iPhone Remote');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const DEFAULT_APPS=[
+ {name:'Netflix',appId:'3201907018807',type:2},
+ {name:'YouTube',appId:'111299001912',type:2},
+ {name:'Prime Video',appId:'3201910019365',type:2},
+ {name:'Disney+',appId:'3201901017640',type:2},
+ {name:'Spotify',appId:'3201606009684',type:2},
+ {name:'Browser',appId:'org.tizen.browser',type:4}
+];
+let ws=null,ip=store.get('tv_ip')||'';
+$('ip').value=ip;
+const setStatus=(t,c)=>{$('status').textContent=t;$('dot').className='dot'+(c?' '+c:'')};
+const updTrust=()=>{const v=$('ip').value.trim();$('trust').href=v?`https://${v}:8002/api/v2/`:'#'};
+$('ip').addEventListener('input',updTrust);updTrust();
+$('gear').onclick=()=>{$('setup').hidden=!$('setup').hidden};
+
+function connect(){
+ ip=$('ip').value.trim();
+ if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)){setStatus('Enter a valid IP address');$('setup').hidden=false;return}
+ store.set('tv_ip',ip);
+ try{ws&&ws.close()}catch(e){}
+ const tok=store.get('tv_token_'+ip);
+ const url=`wss://${ip}:8002/api/v2/channels/samsung.remote.control?name=${NAME}`+(tok?`&token=${tok}`:'');
+ setStatus(tok?'Connecting…':'Connecting… check the TV for an Allow prompt','wait');
+ let opened=false;
+ try{ws=new WebSocket(url)}catch(e){setStatus('Could not connect');return}
+ ws.onopen=()=>{opened=true};
+ ws.onmessage=ev=>{
+  let m;try{m=JSON.parse(ev.data)}catch(e){return}
+  if(m.event==='ms.channel.connect'){
+   if(m.data&&m.data.token)store.set('tv_token_'+ip,m.data.token);
+   setStatus('Connected to '+ip,'on');$('setup').hidden=true;
+  }else if(m.event==='ms.channel.unauthorized'){
+   setStatus('The TV refused the connection. Tap Reset pairing and connect again.');
+  }else if(m.event==='ed.installedApp.get'){
+   const list=(m.data&&m.data.data)||[];
+   if(list.length){renderApps(list.map(a=>({name:a.name,appId:a.appId,type:a.app_type})));store.set('tv_apps',JSON.stringify(list.map(a=>({name:a.name,appId:a.appId,type:a.app_type}))))}
+  }
+ };
+ ws.onclose=()=>{ if(!opened){setStatus('Could not reach the TV. Tap Trust TV certificate first, and check the IP address.');$('setup').hidden=false}
+  else setStatus('Disconnected. Tap any button to reconnect.');
+  ws=null};
+}
+const ready=()=>ws&&ws.readyState===1;
+function send(obj){ if(!ready()){connect();return false} ws.send(JSON.stringify(obj));return true }
+function key(k){send({method:'ms.remote.control',params:{Cmd:'Click',DataOfCmd:k,Option:'false',TypeOfRemote:'SendRemoteKey'}})}
+function launch(a){send({method:'ms.channel.emit',params:{event:'ed.apps.launch',to:'host',data:{appId:a.appId,action_type:a.type==4?'NATIVE_LAUNCH':'DEEP_LINK'}}})}
+
+function renderApps(list){
+ const box=$('apps');box.textContent='';
+ list.forEach(a=>{const b=document.createElement('button');b.textContent=a.name;b.onclick=()=>launch(a);box.appendChild(b)});
+}
+let saved=null;try{saved=JSON.parse(store.get('tv_apps')||'null')}catch(e){}
+renderApps(saved&&saved.length?saved:DEFAULT_APPS);
+$('loadApps').onclick=()=>{send({method:'ms.channel.emit',params:{event:'ed.installedApp.get',to:'host'}})};
+
+document.querySelectorAll('[data-k]').forEach(b=>{
+ const k=b.dataset.k;let t=null,i=null;
+ const stop=()=>{clearTimeout(t);clearInterval(i);t=i=null};
+ if(b.hasAttribute('data-rep')){
+  b.addEventListener('pointerdown',e=>{e.preventDefault();key(k);t=setTimeout(()=>{i=setInterval(()=>key(k),140)},420)});
+  ['pointerup','pointerleave','pointercancel'].forEach(x=>b.addEventListener(x,stop));
+ }else b.addEventListener('click',()=>key(k));
+});
+$('connect').onclick=connect;
+$('forget').onclick=()=>{store.del('tv_token_'+$('ip').value.trim());store.del('tv_apps');renderApps(DEFAULT_APPS);setStatus('Pairing reset. Tap Connect.')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ready()&&store.get('tv_ip'))connect()});
+if(ip){$('setup').hidden=!!store.get('tv_token_'+ip);connect()}
+}
+</script>
+</body>
+</html>
