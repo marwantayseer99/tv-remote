@@ -37,11 +37,15 @@ svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke
 .tv{flex:1;display:flex;justify-content:center}
 #tvBtn{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:19px;background:var(--card);box-shadow:var(--sh);touch-action:pan-y;max-width:100%}
 #tvBtn .nm{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#tvBtn .st{font-size:13px;color:var(--dim);white-space:nowrap}
+#tvBtn .st{font-size:14px;color:var(--dim);white-space:nowrap}
+#tvBtn .st::before{content:"· "}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:11px;background:var(--press);color:var(--dim)}
+.tag.on{background:rgba(48,209,88,.18);color:var(--green)}
+.li .tick{width:18px;color:var(--blue);font-weight:700;text-align:right}
 #tvBtn .st:empty{display:none}
 #tvBtn svg{width:13px;height:13px;color:var(--dim);stroke-width:2.6;flex:none}
 #dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
-#dot.on{background:var(--green)}#dot.wait{background:var(--amber);animation:pulse 1s infinite}#dot.off{background:var(--red)}
+#dot.on{background:var(--green)}#dot.wait{background:var(--amber);animation:pulse 1s infinite}#dot.off{background:var(--faint)}
 @keyframes pulse{50%{opacity:.35}}
 .tvBtnSlide{animation:slide .25s}
 @keyframes slide{from{transform:translateX(var(--dx,0));opacity:.4}}
@@ -251,9 +255,9 @@ function connect(){
  if(!tv||!validIp(tv.ip)){setState('off','Not set up');showBanner('Add your TV','Enter its name and IP address.',[el('button',{textContent:'Manage TVs',on:{click:()=>{hideBanner();openSheet('manage')}}})]);return}
  const tok=S.get('token_'+tv.ip,null);
  const url=`wss://${tv.ip}:8002/api/v2/channels/samsung.remote.control?name=${NAME}`+(tok?`&token=${encodeURIComponent(tok)}`:'');
- setState('wait',attempt?'Reconnecting…':tok?'':'Pairing…');
+ setState('wait',attempt?'Reconnecting…':tok?'Connecting…':'Pairing…');
  let opened=false,sock;
- try{sock=new WebSocket(url)}catch(e){setState('off','Offline');showFail(tv);return}
+ try{sock=new WebSocket(url)}catch(e){setState('off','Off');showFail(tv);return}
  ws=sock;
  sock.onopen=()=>{opened=true;if(setup.id===tv.id){setup.opened=true;refreshSetup()}
   if(!tok)setState('wait','Press Allow on TV')};
@@ -263,7 +267,7 @@ function connect(){
   const e=m.event;
   if(e==='ms.channel.connect'){
    if(m.data&&m.data.token)S.set('token_'+tv.ip,String(m.data.token));
-   attempt=0;setState('on','');hideBanner();
+   attempt=0;setState('on','On');power[tv.id]='on';hideBanner();
    if(setup.id===tv.id){setup.opened=setup.paired=true;refreshSetup()}
    const now=Date.now();queue.filter(q=>now-q.t<5000).forEach(q=>sock.send(JSON.stringify(q.o)));queue=[];
   }else if(e==='ms.channel.unauthorized'){
@@ -276,7 +280,7 @@ function connect(){
   if(sock!==ws)return;ws=null;
   attempt++;
   if(attempt<=2&&!document.hidden){setState('wait','Reconnecting…');retryT=setTimeout(connect,600*attempt);return}
-  setState('off','Offline');queue=[];showFail(tv);
+  setState('off','Off');power[tv.id]='off';queue=[];showFail(tv);
  };
 }
 const ready=()=>ws&&ws.readyState===1;
@@ -417,7 +421,8 @@ function openSheet(view,arg){
  }else if(view==='tv'){
   b.append(el('h3',{textContent:'Choose TV'}));
   const l=el('div',{className:'list'});
-  tvs.forEach(t=>l.append(item(tvLabel(t),()=>{closeSheet();if(t.id!==curId||!ready())selectTv(t.id)},el('small',{},t.id===curId?el('span',{className:'chk',textContent:'✓'}):(t.ip||'')))));
+  tvs.forEach(t=>{const p=power[t.id];const tag=el('span',{className:'tag'+(p==='on'?' on':''),textContent:p==='on'?'On':p==='off'?'Off':'Checking…'});
+   l.append(el('button',{className:'li',on:{click:()=>{closeSheet();if(t.id!==curId||!ready())selectTv(t.id)}}},el('i',{id:'',className:'',style:'width:8px;height:8px;border-radius:50%;flex:none;background:'+(p==='on'?'var(--green)':'var(--faint)')}),tvLabel(t),el('small',{},tag),el('span',{className:'tick',textContent:t.id===curId?'✓':''})))});
   b.append(l,el('p',{className:'note',textContent:'Tip: swipe left or right on the TV name to switch.'}),
    el('div',{className:'btns'},el('button',{textContent:'Manage TVs',on:{click:()=>openSheet('manage')}})));
  }else if(view==='manage'){
@@ -468,6 +473,32 @@ function openSheet(view,arg){
 $('menuBtn').onclick=()=>openSheet('menu');
 $('numBtn').onclick=()=>openSheet('nums');
 $('searchBtn').onclick=()=>openSheet('type');
+
+
+// ---- On/off check for every TV ----
+const power={};
+async function probe(t){
+ if(!validIp(t.ip)){power[t.id]='off';return}
+ if(t.id===cur().id&&ready()){power[t.id]='on';return}
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),2500);
+ try{
+  const r=await fetch(`https://${t.ip}:8002/api/v2/`,{signal:ac.signal,cache:'no-store'});
+  const j=await r.json();const ps=j&&j.device&&j.device.PowerState;
+  power[t.id]=ps&&ps!=='on'?'off':'on';
+ }catch(e){
+  try{await fetch(`https://${t.ip}:8002/api/v2/`,{mode:'no-cors',signal:ac.signal,cache:'no-store'});power[t.id]='on'}
+  catch(e2){power[t.id]='off'}
+ }finally{clearTimeout(to)}
+}
+async function probeAll(){
+ if(document.hidden)return;
+ await Promise.all(tvs.map(probe));
+ const c=cur();
+ if(c&&!ready()&&!ws&&power[c.id]==='off')setState('off','Off');
+ if(sheetView==='tv')openSheet('tv');
+}
+setInterval(probeAll,8000);setTimeout(probeAll,1500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)probeAll()});
 
 // ---- Start ----
 setState('wait','');connect();
